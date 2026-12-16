@@ -151,8 +151,14 @@ impl<T> Drop for PtrDrop<T> {
 /// The destructor callback takes the raw pointer as an argument. It will be
 /// called when all references to the Ptr have been dropped and should perform
 /// any necessary cleanup for the pointer type.
-#[derive(Clone)]
 pub(crate) struct Ptr<T>(Arc<PtrDrop<T>>);
+
+// Manual `impl` to avoid `T: Clone` bound
+impl<T> Clone for Ptr<T> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
 
 // SAFETY: The types used with Ptr in this crate are all Send and Sync (namely gbm_device, gbm_surface and gbm_bo).
 // Reference counting is implemented with the thread-safe atomic `Arc`-wrapper.

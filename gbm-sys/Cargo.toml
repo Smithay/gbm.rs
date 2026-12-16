@@ -17,7 +17,7 @@ edition = "2024"
 path = "src/lib.rs"
 
 [build-dependencies.bindgen]
-version = "0.69"
+version = "0.73.2"
 optional = true
 
 # Specify version of bindgen deps to fix `check-minimal` test
