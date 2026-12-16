@@ -57,19 +57,21 @@ impl<T: 'static> Surface<T> {
     /// on the surface or two or more times after `eglSwapBuffers` is an
     /// error and may cause undefined behavior.
     pub unsafe fn lock_front_buffer(&self) -> Result<BufferObject<T>, FrontBufferError> {
-        let buffer_ptr = ffi::gbm_surface_lock_front_buffer(*self.ffi);
-        if !buffer_ptr.is_null() {
-            let surface_ptr = self.ffi.clone();
-            let buffer = BufferObject {
-                ffi: Ptr::new(buffer_ptr, move |ptr| {
-                    ffi::gbm_surface_release_buffer(*surface_ptr, ptr);
-                }),
-                _device: self._device.clone(),
-                _userdata: std::marker::PhantomData,
-            };
-            Ok(buffer)
-        } else {
-            Err(FrontBufferError)
+        unsafe {
+            let buffer_ptr = ffi::gbm_surface_lock_front_buffer(*self.ffi);
+            if !buffer_ptr.is_null() {
+                let surface_ptr = self.ffi.clone();
+                let buffer = BufferObject {
+                    ffi: Ptr::new(buffer_ptr, move |ptr| {
+                        ffi::gbm_surface_release_buffer(*surface_ptr, ptr);
+                    }),
+                    _device: self._device.clone(),
+                    _userdata: std::marker::PhantomData,
+                };
+                Ok(buffer)
+            } else {
+                Err(FrontBufferError)
+            }
         }
     }
 
@@ -77,10 +79,12 @@ impl<T: 'static> Surface<T> {
         ffi: *mut ffi::gbm_surface,
         device: Ptr<ffi::gbm_device>,
     ) -> Surface<T> {
-        Surface {
-            ffi: Ptr::new(ffi, |ptr| ffi::gbm_surface_destroy(ptr)),
-            _device: device,
-            _bo_userdata: PhantomData,
+        unsafe {
+            Surface {
+                ffi: Ptr::new(ffi, |ptr| ffi::gbm_surface_destroy(ptr)),
+                _device: device,
+                _bo_userdata: PhantomData,
+            }
         }
     }
 }

@@ -176,9 +176,11 @@ impl<'a, T: 'static> Drop for MappedBufferObject<'a, T> {
 }
 
 unsafe extern "C" fn destroy<T: 'static>(_: *mut ffi::gbm_bo, ptr: *mut ::libc::c_void) {
-    let ptr = ptr as *mut T;
-    if !ptr.is_null() {
-        let _ = Box::from_raw(ptr);
+    unsafe {
+        let ptr = ptr as *mut T;
+        if !ptr.is_null() {
+            let _ = Box::from_raw(ptr);
+        }
     }
 }
 
@@ -452,10 +454,12 @@ impl<T: 'static> BufferObject<T> {
         ffi: *mut ffi::gbm_bo,
         device: Ptr<ffi::gbm_device>,
     ) -> BufferObject<T> {
-        BufferObject {
-            ffi: Ptr::<ffi::gbm_bo>::new(ffi, |ptr| ffi::gbm_bo_destroy(ptr)),
-            _device: device,
-            _userdata: PhantomData,
+        unsafe {
+            BufferObject {
+                ffi: Ptr::<ffi::gbm_bo>::new(ffi, |ptr| ffi::gbm_bo_destroy(ptr)),
+                _device: device,
+                _userdata: PhantomData,
+            }
         }
     }
 

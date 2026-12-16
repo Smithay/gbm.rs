@@ -11,7 +11,7 @@ categories = ["external-ffi-bindings"]
 license = "MIT"
 license-file = "../LICENSE"
 rust-version = "1.85.0"
-edition = "2021"
+edition = "2024"
 
 [lib]
 path = "src/lib.rs"

@@ -63,33 +63,33 @@ pub mod gbm_bo_flags {
     #[doc = " Buffer is protected, i.e. encrypted and not readable by CPU or any\n other non-secure / non-trusted components nor by non-trusted OpenGL,\n OpenCL, and Vulkan applications."]
     pub const GBM_BO_USE_PROTECTED: Type = 32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_device_get_fd(gbm: *mut gbm_device) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_device_get_backend_name(gbm: *mut gbm_device) -> *const libc::c_char;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_device_is_format_supported(
         gbm: *mut gbm_device,
         format: u32,
         flags: u32,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_device_get_format_modifier_plane_count(
         gbm: *mut gbm_device,
         format: u32,
         modifier: u64,
     ) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_device_destroy(gbm: *mut gbm_device);
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_create_device(fd: libc::c_int) -> *mut gbm_device;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_create(
         gbm: *mut gbm_device,
         width: u32,
@@ -98,7 +98,7 @@ extern "C" {
         flags: u32,
     ) -> *mut gbm_bo;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_create_with_modifiers(
         gbm: *mut gbm_device,
         width: u32,
@@ -108,7 +108,7 @@ extern "C" {
         count: libc::c_uint,
     ) -> *mut gbm_bo;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_create_with_modifiers2(
         gbm: *mut gbm_device,
         width: u32,
@@ -140,7 +140,7 @@ pub struct gbm_import_fd_modifier_data {
     pub offsets: [libc::c_int; 4usize],
     pub modifier: u64,
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_import(
         gbm: *mut gbm_device,
         type_: u32,
@@ -158,7 +158,7 @@ pub mod gbm_bo_transfer_flags {
     #[doc = " Read/modify/write"]
     pub const GBM_BO_TRANSFER_READ_WRITE: Type = 3;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_map(
         bo: *mut gbm_bo,
         x: u32,
@@ -170,55 +170,55 @@ extern "C" {
         map_data: *mut *mut libc::c_void,
     ) -> *mut libc::c_void;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_unmap(bo: *mut gbm_bo, map_data: *mut libc::c_void);
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_width(bo: *mut gbm_bo) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_height(bo: *mut gbm_bo) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_stride(bo: *mut gbm_bo) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_stride_for_plane(bo: *mut gbm_bo, plane: libc::c_int) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_format(bo: *mut gbm_bo) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_bpp(bo: *mut gbm_bo) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_offset(bo: *mut gbm_bo, plane: libc::c_int) -> u32;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_device(bo: *mut gbm_bo) -> *mut gbm_device;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_handle(bo: *mut gbm_bo) -> gbm_bo_handle;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_fd(bo: *mut gbm_bo) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_modifier(bo: *mut gbm_bo) -> u64;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_plane_count(bo: *mut gbm_bo) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_handle_for_plane(bo: *mut gbm_bo, plane: libc::c_int) -> gbm_bo_handle;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_fd_for_plane(bo: *mut gbm_bo, plane: libc::c_int) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_write(bo: *mut gbm_bo, buf: *const libc::c_void, count: usize) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_set_user_data(
         bo: *mut gbm_bo,
         data: *mut libc::c_void,
@@ -227,13 +227,13 @@ extern "C" {
         >,
     );
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_get_user_data(bo: *mut gbm_bo) -> *mut libc::c_void;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_bo_destroy(bo: *mut gbm_bo);
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_create(
         gbm: *mut gbm_device,
         width: u32,
@@ -242,7 +242,7 @@ extern "C" {
         flags: u32,
     ) -> *mut gbm_surface;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_create_with_modifiers(
         gbm: *mut gbm_device,
         width: u32,
@@ -252,7 +252,7 @@ extern "C" {
         count: libc::c_uint,
     ) -> *mut gbm_surface;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_create_with_modifiers2(
         gbm: *mut gbm_device,
         width: u32,
@@ -263,19 +263,19 @@ extern "C" {
         flags: u32,
     ) -> *mut gbm_surface;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_lock_front_buffer(surface: *mut gbm_surface) -> *mut gbm_bo;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_release_buffer(surface: *mut gbm_surface, bo: *mut gbm_bo);
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_has_free_buffers(surface: *mut gbm_surface) -> libc::c_int;
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_surface_destroy(surface: *mut gbm_surface);
 }
-extern "C" {
+unsafe extern "C" {
     pub fn gbm_format_get_name(
         gbm_format: u32,
         desc: *mut gbm_format_name_desc,

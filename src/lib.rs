@@ -127,7 +127,7 @@ pub trait AsRaw<T> {
 }
 
 /// Private inner type for [`Ptr`]
-/// 
+///
 /// This holds the raw pointer and the destructor callback for [`Ptr`].
 struct PtrDrop<T>(*mut T, Option<Box<dyn FnOnce(*mut T) + Send + 'static>>);
 
@@ -176,7 +176,7 @@ impl<T> std::ops::Deref for Ptr<T> {
 
 impl<T> fmt::Pointer for Ptr<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
-        fmt::Pointer::fmt(&self.0 .0, f)
+        fmt::Pointer::fmt(&self.0.0, f)
     }
 }
 
