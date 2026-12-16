@@ -44,7 +44,7 @@ impl<T: AsFd + Clone> Clone for Device<T> {
 }
 
 impl<T: AsFd> AsFd for Device<T> {
-    fn as_fd(&self) -> BorrowedFd {
+    fn as_fd(&self) -> BorrowedFd<'_> {
         unsafe { BorrowedFd::borrow_raw(ffi::gbm_device_get_fd(*self.ffi)) }
     }
 }

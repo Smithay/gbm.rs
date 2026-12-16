@@ -248,7 +248,7 @@ impl<T: 'static> BufferObject<T> {
     }
 
     /// Get the file descriptor of the gbm device of this buffer object
-    pub fn device_fd(&self) -> BorrowedFd {
+    pub fn device_fd(&self) -> BorrowedFd<'_> {
         unsafe { BorrowedFd::borrow_raw(ffi::gbm_device_get_fd(*self._device)) }
     }
 
