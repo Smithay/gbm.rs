@@ -10,7 +10,7 @@ categories = ["external-ffi-bindings"]
 authors = ["Victoria Brekenfeld <github@drakulix.de>"]
 exclude = [".gitignore", ".travis.yml", ".rustfmt.toml", ".github"]
 rust-version = "1.85.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
 libc = "0.2"
