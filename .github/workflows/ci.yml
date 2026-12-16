@@ -11,7 +11,7 @@ jobs:
   format:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Setup Rust
         uses: actions-rs/toolchain@v1
         with:
@@ -21,7 +21,7 @@ jobs:
           default: true
           override: true
       - name: Cargo cache
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -36,7 +36,7 @@ jobs:
   doc:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - run: sudo apt-get install -y libwayland-dev
       - name: Setup Rust
         uses: actions-rs/toolchain@v1
@@ -47,7 +47,7 @@ jobs:
           default: true
           override: true
       - name: Cargo cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -63,7 +63,7 @@ jobs:
   check:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v7
       - run: sudo apt-get install -y libdrm-dev libwayland-dev
       - uses: actions-rs/toolchain@v1
         with:
@@ -73,14 +73,14 @@ jobs:
           default: true
           override: true
       - name: Cargo cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
           key: ${{ runner.os }}-cargo-rust_1_86-${{ hashFiles('**/Cargo.toml') }}
       - name: Build cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: target
           key: ${{ runner.os }}-build-rust_1_86-check-${{ hashFiles('**/Cargo.toml') }}
@@ -93,7 +93,7 @@ jobs:
   check-minimal:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v7
       - run: sudo apt-get install -y libdrm-dev libwayland-dev
       - uses: actions-rs/toolchain@v1
         with:
@@ -102,14 +102,14 @@ jobs:
           default: true
           override: true
       - name: Cargo cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
           key: ${{ runner.os }}-cargo-rust_nightly-check-minimal-versions-${{ hashFiles('**/Cargo.toml') }}
       - name: Build cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: target
           key: ${{ runner.os }}-build-rust_nightly-check-minimal-versions-${{ hashFiles('**/Cargo.toml') }}
@@ -167,7 +167,7 @@ jobs:
             target: x86_64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install dependencies
         if: contains(matrix.target, '-linux-') && startsWith(matrix.target, 'x86_64-')
         run: |
@@ -200,7 +200,7 @@ jobs:
           default: true
           override: true
       - name: Cargo cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -209,7 +209,7 @@ jobs:
       - name: Build cache
         if: |
           runner.os != 'macOS'
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: target
           key: ${{ runner.os }}-build-rust_${{ matrix.rust }}-target_${{ matrix.target }}-${{ hashFiles('**/Cargo.toml') }}
@@ -228,9 +228,9 @@ jobs:
         run: cp gbm-sys/src/bindings.rs bindings-${{ matrix.target }}.rs
       - name: Upload bindings
         if: matrix.task == 'bindings'
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
-          name: bindings
+          name: bindings-${{ matrix.target }}
           path: bindings-*.rs
       - name: Build
         uses: actions-rs/cargo@v1
@@ -254,9 +254,10 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: download bindings
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v8
         with:
-          name: bindings
+          pattern: bindings-*
+          merge-multiple: true
       - name: compare
         run: |
           code=0
@@ -279,11 +280,12 @@ jobs:
       - compare-bindings
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: download bindings
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v8
         with:
-          name: bindings
+          pattern: bindings-*
+          merge-multiple: true
       - name: Copy x86_64 bindings
         run: |
           cp bindings-x86_64-unknown-linux-gnu.rs gbm-sys/src/bindings.rs
@@ -309,7 +311,7 @@ jobs:
       - test
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Setup Rust
         uses: actions-rs/toolchain@v1
         with:
