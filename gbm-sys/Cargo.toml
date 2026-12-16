@@ -10,6 +10,7 @@ keywords = ["gbm", "bindings"]
 categories = ["external-ffi-bindings"]
 license = "MIT"
 license-file = "../LICENSE"
+rust-version = "1.85.0"
 edition = "2021"
 
 [lib]
