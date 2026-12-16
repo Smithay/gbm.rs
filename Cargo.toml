@@ -9,6 +9,7 @@ keywords = ["wayland", "gbm", "drm", "bindings"]
 categories = ["external-ffi-bindings"]
 authors = ["Victoria Brekenfeld <github@drakulix.de>"]
 exclude = [".gitignore", ".travis.yml", ".rustfmt.toml", ".github"]
+rust-version = "1.85.0"
 edition = "2021"
 
 [dependencies]
