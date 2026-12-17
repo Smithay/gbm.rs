@@ -15,9 +15,9 @@ use wayland_server::protocol::wl_buffer::WlBuffer;
 pub type EGLImage = *mut libc::c_void;
 
 #[cfg(feature = "drm-support")]
-use drm::control::Device as DrmControlDevice;
-#[cfg(feature = "drm-support")]
 use drm::Device as DrmDevice;
+#[cfg(feature = "drm-support")]
+use drm::control::Device as DrmControlDevice;
 
 /// An open GBM device
 pub struct Device<T: AsFd> {
@@ -44,7 +44,7 @@ impl<T: AsFd + Clone> Clone for Device<T> {
 }
 
 impl<T: AsFd> AsFd for Device<T> {
-    fn as_fd(&self) -> BorrowedFd {
+    fn as_fd(&self) -> BorrowedFd<'_> {
         unsafe { BorrowedFd::borrow_raw(ffi::gbm_device_get_fd(*self.ffi)) }
     }
 }
@@ -312,16 +312,18 @@ impl<T: AsFd> Device<T> {
         buffer: EGLImage,
         usage: BufferObjectFlags,
     ) -> IoResult<BufferObject<U>> {
-        let ptr = ffi::gbm_bo_import(
-            *self.ffi,
-            ffi::GBM_BO_IMPORT_EGL_IMAGE,
-            buffer,
-            usage.bits(),
-        );
-        if ptr.is_null() {
-            Err(IoError::last_os_error())
-        } else {
-            Ok(BufferObject::new(ptr, self.ffi.clone()))
+        unsafe {
+            let ptr = ffi::gbm_bo_import(
+                *self.ffi,
+                ffi::GBM_BO_IMPORT_EGL_IMAGE,
+                buffer,
+                usage.bits(),
+            );
+            if ptr.is_null() {
+                Err(IoError::last_os_error())
+            } else {
+                Ok(BufferObject::new(ptr, self.ffi.clone()))
+            }
         }
     }
 

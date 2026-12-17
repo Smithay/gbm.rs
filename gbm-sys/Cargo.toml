@@ -10,13 +10,14 @@ keywords = ["gbm", "bindings"]
 categories = ["external-ffi-bindings"]
 license = "MIT"
 license-file = "../LICENSE"
-edition = "2021"
+rust-version = "1.85.0"
+edition = "2024"
 
 [lib]
 path = "src/lib.rs"
 
 [build-dependencies.bindgen]
-version = "0.69"
+version = "0.73.2"
 optional = true
 
 # Specify version of bindgen deps to fix `check-minimal` test

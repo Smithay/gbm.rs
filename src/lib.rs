@@ -127,7 +127,7 @@ pub trait AsRaw<T> {
 }
 
 /// Private inner type for [`Ptr`]
-/// 
+///
 /// This holds the raw pointer and the destructor callback for [`Ptr`].
 struct PtrDrop<T>(*mut T, Option<Box<dyn FnOnce(*mut T) + Send + 'static>>);
 
@@ -151,8 +151,14 @@ impl<T> Drop for PtrDrop<T> {
 /// The destructor callback takes the raw pointer as an argument. It will be
 /// called when all references to the Ptr have been dropped and should perform
 /// any necessary cleanup for the pointer type.
-#[derive(Clone)]
 pub(crate) struct Ptr<T>(Arc<PtrDrop<T>>);
+
+// Manual `impl` to avoid `T: Clone` bound
+impl<T> Clone for Ptr<T> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
 
 // SAFETY: The types used with Ptr in this crate are all Send and Sync (namely gbm_device, gbm_surface and gbm_bo).
 // Reference counting is implemented with the thread-safe atomic `Arc`-wrapper.
@@ -176,7 +182,7 @@ impl<T> std::ops::Deref for Ptr<T> {
 
 impl<T> fmt::Pointer for Ptr<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> Result<(), fmt::Error> {
-        fmt::Pointer::fmt(&self.0 .0, f)
+        fmt::Pointer::fmt(&self.0.0, f)
     }
 }
 

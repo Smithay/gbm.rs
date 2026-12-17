@@ -11,4 +11,4 @@ include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 include!("bindings.rs");
 
 #[link(name = "gbm")]
-extern "C" {}
+unsafe extern "C" {}

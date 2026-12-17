@@ -86,7 +86,7 @@ pub struct MappedBufferObject<'a, T: 'static> {
     y: u32,
 }
 
-impl<'a, T> fmt::Debug for MappedBufferObject<'a, T> {
+impl<T> fmt::Debug for MappedBufferObject<'_, T> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.debug_struct("MappedBufferObject")
             .field(
@@ -107,7 +107,7 @@ impl<'a, T> fmt::Debug for MappedBufferObject<'a, T> {
     }
 }
 
-impl<'a, T: 'static> MappedBufferObject<'a, T> {
+impl<T: 'static> MappedBufferObject<'_, T> {
     /// Get the stride of the buffer object
     ///
     /// This is calculated by the backend when it does the allocation of the buffer.
@@ -146,7 +146,7 @@ impl<'a, T: 'static> MappedBufferObject<'a, T> {
     }
 }
 
-impl<'a, T: 'static> Deref for MappedBufferObject<'a, T> {
+impl<T: 'static> Deref for MappedBufferObject<'_, T> {
     type Target = BufferObject<T>;
     fn deref(&self) -> &BufferObject<T> {
         match &self.bo {
@@ -156,7 +156,7 @@ impl<'a, T: 'static> Deref for MappedBufferObject<'a, T> {
     }
 }
 
-impl<'a, T: 'static> DerefMut for MappedBufferObject<'a, T> {
+impl<T: 'static> DerefMut for MappedBufferObject<'_, T> {
     fn deref_mut(&mut self) -> &mut BufferObject<T> {
         match &mut self.bo {
             BORef::Ref(_) => unreachable!(),
@@ -165,7 +165,7 @@ impl<'a, T: 'static> DerefMut for MappedBufferObject<'a, T> {
     }
 }
 
-impl<'a, T: 'static> Drop for MappedBufferObject<'a, T> {
+impl<T: 'static> Drop for MappedBufferObject<'_, T> {
     fn drop(&mut self) {
         let ffi = match &self.bo {
             BORef::Ref(bo) => &bo.ffi,
@@ -176,9 +176,11 @@ impl<'a, T: 'static> Drop for MappedBufferObject<'a, T> {
 }
 
 unsafe extern "C" fn destroy<T: 'static>(_: *mut ffi::gbm_bo, ptr: *mut ::libc::c_void) {
-    let ptr = ptr as *mut T;
-    if !ptr.is_null() {
-        let _ = Box::from_raw(ptr);
+    unsafe {
+        let ptr = ptr as *mut T;
+        if !ptr.is_null() {
+            let _ = Box::from_raw(ptr);
+        }
     }
 }
 
@@ -248,7 +250,7 @@ impl<T: 'static> BufferObject<T> {
     }
 
     /// Get the file descriptor of the gbm device of this buffer object
-    pub fn device_fd(&self) -> BorrowedFd {
+    pub fn device_fd(&self) -> BorrowedFd<'_> {
         unsafe { BorrowedFd::borrow_raw(ffi::gbm_device_get_fd(*self._device)) }
     }
 
@@ -452,10 +454,12 @@ impl<T: 'static> BufferObject<T> {
         ffi: *mut ffi::gbm_bo,
         device: Ptr<ffi::gbm_device>,
     ) -> BufferObject<T> {
-        BufferObject {
-            ffi: Ptr::<ffi::gbm_bo>::new(ffi, |ptr| ffi::gbm_bo_destroy(ptr)),
-            _device: device,
-            _userdata: PhantomData,
+        unsafe {
+            BufferObject {
+                ffi: Ptr::<ffi::gbm_bo>::new(ffi, |ptr| ffi::gbm_bo_destroy(ptr)),
+                _device: device,
+                _userdata: PhantomData,
+            }
         }
     }
 
