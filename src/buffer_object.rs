@@ -379,8 +379,23 @@ impl<T: 'static> BufferObject<T> {
     /// of the caller to make sure the data represents valid pixel data,
     /// according to the width, height, stride and format of the buffer object.
     pub fn write(&mut self, buffer: &[u8]) -> IoResult<()> {
-        let result =
-            unsafe { ffi::gbm_bo_write(*self.ffi, buffer.as_ptr() as *const _, buffer.len() as _) };
+        unsafe { self.write_raw(buffer) }
+    }
+
+    /// Write data into buffer object from raw pointer slice
+    ///
+    /// This is equivalent to [`Self::write`], but accepts a pointer without
+    /// constructing a Rust slice. This should be used with pointers provided
+    /// by an untrusted client, since it is unsound to create a slice into
+    /// memory if the client mutates the memory while the slice exists.
+    pub unsafe fn write_raw(&mut self, buffer: *const [u8]) -> IoResult<()> {
+        let result = unsafe {
+            ffi::gbm_bo_write(
+                *self.ffi,
+                buffer as *const u8 as *const _,
+                buffer.len() as _,
+            )
+        };
         if result != 0 {
             Err(IoError::last_os_error())
         } else {
